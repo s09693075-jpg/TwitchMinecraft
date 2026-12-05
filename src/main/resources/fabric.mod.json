@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "twitchmc",
+  "version": "${version}",
+  "name": "Twitch Minecraft",
+  "authors": [
+    "OCA__B_TPYCAX"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "ru.multitool.twitchmc.TwitchMcClient"
+    ],
+    "modmenu": [
+      "ru.multitool.twitchmc.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "recommends": {
+    "modmenu": "*"
+  }
+}
