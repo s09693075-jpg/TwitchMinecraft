@@ -7,6 +7,10 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.function.DoubleConsumer;
 
 public final class SettingsScreen extends Screen {
@@ -17,6 +21,7 @@ public final class SettingsScreen extends Screen {
     private final Screen parent;
     private EditBox channelField;
     private EditBox imageField;
+    private String dropMessage = "";
 
     public SettingsScreen(Screen parent) {
         super(Component.literal("Twitch Minecraft"));
@@ -98,12 +103,20 @@ public final class SettingsScreen extends Screen {
         imageField = new EditBox(this.font, rightX, right, COLUMN_WIDTH, 20, Component.literal("фон"));
         imageField.setMaxLength(80);
         imageField.setValue(config.backgroundImage);
-        imageField.setHint(Component.literal("файл из config/twitchmc/backgrounds"));
+        imageField.setHint(Component.literal("файл фона или перетащите картинку в окно"));
         imageField.setResponder(value -> {
             ModConfig.get().backgroundImage = value;
             ChatBackground.invalidate();
         });
         addRenderableWidget(imageField);
+        right += STEP;
+
+        addRenderableWidget(Button.builder(Component.literal("Выбрать фон…"), button -> {
+            ModConfig.get().save();
+            if (this.minecraft != null) {
+                this.minecraft.setScreenAndShow(new BackgroundPickerScreen(this));
+            }
+        }).bounds(rightX, right, COLUMN_WIDTH, 20).build());
         right += STEP;
 
         addRenderableWidget(new ValueSlider(rightX, right, COLUMN_WIDTH, 20, "Прозрачность фона, %", 0.0D, 100.0D,
@@ -132,11 +145,41 @@ public final class SettingsScreen extends Screen {
     }
 
     @Override
+    public void onFilesDrop(List<Path> paths) {
+        for (Path path : paths) {
+            if (!Files.isRegularFile(path) || !ModConfig.isImage(path)) {
+                continue;
+            }
+            try {
+                String name = ModConfig.importBackground(path);
+                ModConfig config = ModConfig.get();
+                config.backgroundImage = name;
+                config.backgroundStyle = "image";
+                config.save();
+                ChatBackground.invalidate();
+                if (imageField != null) {
+                    imageField.setValue(name);
+                }
+                dropMessage = "Фон добавлен: " + name;
+            } catch (IOException error) {
+                dropMessage = "Не удалось добавить файл: " + error.getMessage();
+                TwitchMcClient.LOGGER.warn("Не удалось импортировать фон {}", path, error);
+            }
+            return;
+        }
+        dropMessage = "Нужен файл .png, .jpg или .jpeg";
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
         super.extractRenderState(gfx, mouseX, mouseY, delta);
         gfx.centeredText(this.font, this.title, this.width / 2, 16, 0xFFFFFF);
         gfx.centeredText(this.font, Component.literal(TwitchChat.statusLine()), this.width / 2,
                 this.height - 34, 0x9B59B6);
+        if (!dropMessage.isEmpty()) {
+            gfx.centeredText(this.font, Component.literal(dropMessage), this.width / 2,
+                    this.height - 46, 0x55FF88);
+        }
     }
 
     @Override

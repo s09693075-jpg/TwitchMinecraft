@@ -9,6 +9,7 @@
 - проверка стрима по нику или ссылке Twitch — мод сам понимает, идёт ли эфир;
 - анонимное подключение к чату канала (без авторизации Twitch, только чтение);
 - HUD с чатом: настраиваются размер и место перетаскиванием мышью на экране «Переместить»;
+- свой фон: перетащите картинку (png/jpg) прямо в окно игры или выберите файл кнопкой «Выбрать фон…» — папка фонов открывается оттуда же;
 - фон под чатом (пресеты и своя картинка из `config/twitchmc/backgrounds/`) и анимации фона/текста;
 - все настройки открываются из **Mod Menu**.
 
@@ -25,7 +26,7 @@
 ## Установка
 
 1. Поставьте Fabric Loader 0.19.3+ и Fabric API для Minecraft 26.2.
-2. Положите `twitchminecraft-1.0.0.jar` в папку `.minecraft/mods` (вместе с Mod Menu).
+2. Положите `twitchminecraft-1.0.1.jar` в папку `.minecraft/mods` (вместе с Mod Menu).
 3. Либо запустите `TwitchMinecraft-Setup.exe` — он сам скопирует мод и Mod Menu в папку mods. Тихий режим: `TwitchMinecraft-Setup.exe /silent "D:\Games\.minecraft\mods"`.
 
 ## Сборка мода
@@ -36,7 +37,7 @@
 gradle build
 ```
 
-Готовый jar появится в `build/libs/twitchminecraft-1.0.0.jar`. Mod Menu подтягивается из локального maven-репозитория, см. `build.gradle`.
+Готовый jar появится в `build/libs/twitchminecraft-1.0.1.jar`. Mod Menu подтягивается из локального maven-репозитория, см. `build.gradle`.
 
 ## Установщик
 
@@ -45,7 +46,7 @@ gradle build
 ```powershell
 csc /target:winexe /platform:anycpu /win32icon:installer/installer.ico ^
     /out:TwitchMinecraft-Setup.exe ^
-    /resource:build/libs/twitchminecraft-1.0.0.jar,twitchmc.jar ^
+    /resource:build/libs/twitchminecraft-1.0.1.jar,twitchmc.jar ^
     /resource:modmenu-20.0.4.jar,modmenu.jar ^
     /resource:installer/installer.ico,app.ico ^
     /resource:installer/app.png,app.png ^

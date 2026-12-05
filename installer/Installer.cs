@@ -13,7 +13,7 @@ namespace TwitchMcSetup
 {
     internal static class Program
     {
-        public const string ModFileName = "twitchminecraft-1.0.0.jar";
+        public const string ModFileName = "twitchminecraft-1.0.1.jar";
         public const string ModMenuFileName = "modmenu-20.0.4.jar";
 
         private const uint SND_ASYNC = 0x0001;
@@ -107,7 +107,7 @@ namespace TwitchMcSetup
             }
         }
 
-        public const string CurrentVersion = "1.0.0";
+        public const string CurrentVersion = "1.0.1";
         public const string DefaultUpdateSource = "https://github.com/s09693075-jpg/TwitchMinecraft";
 
         internal class UpdateInfo
@@ -524,6 +524,7 @@ namespace TwitchMcSetup
             string mods = NormalizeTarget(targetPath);
             Directory.CreateDirectory(mods);
             Log("Папка назначения: " + mods);
+            RemoveOldMods(mods);
 
             int copied = 0;
             if (CopyResource("twitchmc.jar", Path.Combine(mods, ModFileName)))
@@ -553,6 +554,26 @@ namespace TwitchMcSetup
             catch (Exception error)
             {
                 Log("Не удалось открыть папку: " + error.Message);
+            }
+        }
+
+        private static void RemoveOldMods(string mods)
+        {
+            foreach (string existing in Directory.GetFiles(mods, "twitchminecraft-*.jar"))
+            {
+                if (string.Equals(Path.GetFileName(existing), ModFileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                try
+                {
+                    File.Delete(existing);
+                    Log("Удалён старый мод: " + existing);
+                }
+                catch (Exception error)
+                {
+                    Log("Не удалось удалить " + existing + ": " + error.Message);
+                }
             }
         }
 

@@ -4,12 +4,18 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 
 public final class ModConfig {
@@ -60,6 +66,54 @@ public final class ModConfig {
 
     public static Path backgroundsDir() {
         return FabricLoader.getInstance().getConfigDir().resolve("twitchmc").resolve("backgrounds");
+    }
+
+    private static final String[] IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg"};
+
+    public static boolean isImage(Path path) {
+        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
+        for (String extension : IMAGE_EXTENSIONS) {
+            if (name.endsWith(extension)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static List<Path> backgroundFiles() {
+        List<Path> files = new ArrayList<>();
+        Path dir = backgroundsDir();
+        try {
+            Files.createDirectories(dir);
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir)) {
+                for (Path entry : stream) {
+                    if (Files.isRegularFile(entry) && isImage(entry)) {
+                        files.add(entry);
+                    }
+                }
+            }
+        } catch (IOException e) {
+            TwitchMcClient.LOGGER.warn("Не удалось прочитать папку фонов {}", dir, e);
+        }
+        files.sort(Comparator.comparing(path -> path.getFileName().toString().toLowerCase(Locale.ROOT)));
+        return files;
+    }
+
+    public static String importBackground(Path source) throws IOException {
+        Path dir = backgroundsDir();
+        Files.createDirectories(dir);
+        String name = sanitizeFileName(source.getFileName().toString());
+        Path target = dir.resolve(name);
+        Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+        return name;
+    }
+
+    private static String sanitizeFileName(String name) {
+        String clean = name.replaceAll("[^\\p{L}\\p{N}._-]", "_");
+        if (clean.isEmpty()) {
+            clean = "background.png";
+        }
+        return clean;
     }
 
     private static ModConfig load() {
