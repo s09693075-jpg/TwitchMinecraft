@@ -108,6 +108,7 @@ namespace TwitchMcSetup
         }
 
         public const string CurrentVersion = "1.0.0";
+        public const string DefaultUpdateSource = "https://github.com/s09693075-jpg/TwitchMinecraft";
 
         internal class UpdateInfo
         {
@@ -166,7 +167,7 @@ namespace TwitchMcSetup
             catch
             {
             }
-            return string.Empty;
+            return DefaultUpdateSource;
         }
 
         public static void SaveUpdateSource(string source)
